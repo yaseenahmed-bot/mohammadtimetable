@@ -109,7 +109,8 @@
   ul.tasks{list-style:none;margin:0;padding:0;}
   ul.tasks li{display:flex;gap:11px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:13.8px;}
   ul.tasks li:first-child{border-top:none;}
-  ul.tasks input.chk{position:absolute;opacity:0;width:0;height:0;}
+  ul.tasks input.chk{position:absolute;opacity:0;width:1px;height:1px;margin:0;}
+  ul.tasks input.chk:focus-visible + label .box{outline:2px solid var(--indigo);outline-offset:2px;}
   ul.tasks label{flex:1;display:flex;gap:11px;align-items:flex-start;cursor:pointer;}
   .box{flex:0 0 auto;width:18px;height:18px;border:1.5px solid var(--muted);border-radius:5px;margin-top:1px;position:relative;transition:all .15s ease;}
   input.chk:checked + label .box{background:var(--teal);border-color:var(--teal);}
@@ -435,13 +436,17 @@
   }
 
   var boxes = Array.prototype.slice.call(document.querySelectorAll("input.chk"));
-  boxes.forEach(function(cb){
+  boxes.forEach(function(cb, i){
     var li = cb.closest("li");
     var day = cb.closest(".day");
     var date = day ? (day.querySelector(".day-date")||{}).textContent || "" : "";
     var text = (li.textContent||"").replace(/\s+/g," ").trim();
     var k = "k" + hash(date + "::" + text);
     cb.dataset.key = k;
+    // Link the visible label to this checkbox so clicking it toggles the box
+    cb.id = "cb" + i;
+    var lbl = cb.nextElementSibling;
+    if(lbl && lbl.tagName === "LABEL"){ lbl.htmlFor = cb.id; }
     if(state[k]){ cb.checked = true; }
     cb.addEventListener("change", function(){
       if(cb.checked){ state[cb.dataset.key] = 1; } else { delete state[cb.dataset.key]; }
