@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>AS Biology — Exam Run-In</title>
+<meta name="description" content="Day-by-day AQA AS Biology revision plan with live exam countdowns and progress tracking.">
+<meta name="theme-color" content="#1F5E57">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AS Biology">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBFAF6; --ink:#1B2A2A; --muted:#5B6B68; --line:#E4E0D4;
+    --teal:#1F5E57; --teal-soft:#E7F0ED;
+    --indigo:#3C5A99; --indigo-soft:#E9EDF6;
+    --amber:#B47C18; --amber-soft:#F6EFDD;
+    --card:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.55;font-size:15px;
+    padding-top:env(safe-area-inset-top);}
+  .wrap{max-width:880px;margin:0 auto;padding:30px 22px 80px;}
+
+  /* sticky thin progress */
+  #topbar{position:sticky;top:0;left:0;right:0;height:5px;background:var(--line);z-index:50;}
+  #topbarfill{height:100%;width:0%;background:linear-gradient(90deg,var(--teal),var(--indigo));transition:width .35s ease;}
+
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);font-weight:600;margin:0 0 10px;}
+  h1{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:33px;line-height:1.1;margin:0 0 6px;letter-spacing:-.01em;}
+  .sub{color:var(--muted);font-size:15px;margin:0 0 24px;max-width:60ch;}
+
+  /* timers */
+  .timers{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 22px;}
+  .timer{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px 18px;position:relative;overflow:hidden;}
+  .timer.p1{border-top:3px solid var(--teal);}
+  .timer.p2{border-top:3px solid var(--indigo);}
+  .timer .tl{font-family:"IBM Plex Mono";font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:2px;}
+  .timer .tt{font-family:"Space Grotesk";font-weight:600;font-size:15px;margin-bottom:12px;}
+  .clock{display:flex;gap:10px;}
+  .unit{text-align:center;min-width:42px;}
+  .unit .n{font-family:"IBM Plex Mono";font-weight:600;font-size:26px;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
+  .timer.p1 .unit .n{color:var(--teal);} .timer.p2 .unit .n{color:var(--indigo);}
+  .unit .u{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:4px;}
+  .timer .when{font-size:11.5px;color:var(--muted);margin-top:11px;font-family:"IBM Plex Mono";}
+  .timer.done .clock{display:none;}
+  .timer .donemsg{display:none;font-family:"Space Grotesk";font-weight:600;font-size:18px;}
+  .timer.p1.done .donemsg{display:block;color:var(--teal);} .timer.p2.done .donemsg{display:block;color:var(--indigo);}
+
+  /* overall progress */
+  .progress{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px 18px;margin:0 0 8px;}
+  .progress .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;}
+  .progress .lab{font-family:"Space Grotesk";font-weight:600;font-size:15px;}
+  .progress .count{font-family:"IBM Plex Mono";font-size:13px;color:var(--muted);}
+  .pbar{height:10px;border-radius:8px;background:var(--paper);border:1px solid var(--line);overflow:hidden;}
+  .pbar > i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--teal),var(--indigo));border-radius:8px;transition:width .35s ease;}
+  .reset{margin-top:12px;background:none;border:1px solid var(--line);color:var(--muted);font-family:"IBM Plex Mono";font-size:11.5px;
+    padding:5px 11px;border-radius:8px;cursor:pointer;}
+  .reset:hover{border-color:var(--muted);color:var(--ink);}
+
+  /* legend chips */
+  .how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0 14px;}
+  .how .chiprow{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--card);}
+  .how .chiprow .t{font-weight:600;font-size:13.5px;margin-bottom:3px;}
+  .how .chiprow .d{font-size:12.5px;color:var(--muted);line-height:1.4;}
+  .pill{display:inline-block;font-family:"IBM Plex Mono";font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:20px;vertical-align:middle;}
+  .pill.learn{background:var(--teal-soft);color:var(--teal);}
+  .pill.recall{background:var(--amber-soft);color:var(--amber);}
+  .pill.apply{background:var(--indigo-soft);color:var(--indigo);}
+
+  /* resources */
+  .resources{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:20px 22px;margin:18px 0 8px;}
+  .resources h2{font-family:"Space Grotesk";font-size:18px;margin:0 0 4px;font-weight:600;}
+  .resources p.note{color:var(--muted);font-size:13px;margin:0 0 16px;}
+  .rlist{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;}
+  .rlist .r{font-size:13.5px;}
+  .rlist .r a{color:var(--teal);font-weight:600;text-decoration:none;border-bottom:1px solid rgba(31,94,87,.3);}
+  .rlist .r a:hover{border-bottom-color:var(--teal);}
+  .rlist .r .desc{color:var(--muted);font-size:12.5px;display:block;margin-top:2px;}
+
+  /* phase */
+  .phase{margin:44px 0 16px;}
+  .phase .ph-eyebrow{font-family:"IBM Plex Mono";font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;}
+  .phase.p1 .ph-eyebrow{color:var(--teal);} .phase.p2 .ph-eyebrow{color:var(--indigo);}
+  .phase h2{font-family:"Space Grotesk";font-size:24px;font-weight:600;margin:6px 0 4px;letter-spacing:-.01em;}
+  .phase .ph-sub{color:var(--muted);font-size:14px;margin:0 0 12px;}
+  .phase-bar{height:7px;border-radius:6px;background:var(--card);border:1px solid var(--line);overflow:hidden;max-width:320px;}
+  .phase-bar > i{display:block;height:100%;width:0%;border-radius:6px;transition:width .35s ease;}
+  .phase.p1 .phase-bar > i{background:var(--teal);} .phase.p2 .phase-bar > i{background:var(--indigo);}
+  .phase-pct{font-family:"IBM Plex Mono";font-size:12px;color:var(--muted);margin-top:5px;display:inline-block;}
+
+  /* day card */
+  .day{border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:12px;background:var(--card);padding:18px 20px 14px;margin:0 0 14px;}
+  .day.indigo{border-left-color:var(--indigo);}
+  .day.examday{border-left-color:var(--amber);background:linear-gradient(180deg,var(--amber-soft),var(--card));}
+  .day-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px;}
+  .day-date{font-family:"IBM Plex Mono";font-size:12px;font-weight:600;color:var(--muted);}
+  .day-title{font-family:"Space Grotesk";font-size:17px;font-weight:600;margin:0;letter-spacing:-.01em;}
+  .day-focus{font-size:12.5px;color:var(--muted);margin-left:auto;}
+  ul.tasks{list-style:none;margin:0;padding:0;}
+  ul.tasks li{display:flex;gap:11px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:13.8px;}
+  ul.tasks li:first-child{border-top:none;}
+  ul.tasks input.chk{position:absolute;opacity:0;width:0;height:0;}
+  ul.tasks label{flex:1;display:flex;gap:11px;align-items:flex-start;cursor:pointer;}
+  .box{flex:0 0 auto;width:18px;height:18px;border:1.5px solid var(--muted);border-radius:5px;margin-top:1px;position:relative;transition:all .15s ease;}
+  input.chk:checked + label .box{background:var(--teal);border-color:var(--teal);}
+  .day.indigo input.chk:checked + label .box{background:var(--indigo);border-color:var(--indigo);}
+  .box::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) scale(0);transition:transform .15s ease;}
+  input.chk:checked + label .box::after{transform:rotate(45deg) scale(1);}
+  .tk-body{flex:1;}
+  input.chk:checked + label .tk-body{color:var(--muted);}
+  .tk-body a{color:var(--indigo);text-decoration:none;font-weight:600;border-bottom:1px solid rgba(60,90,153,.3);}
+  .tk-body a:hover{border-bottom-color:var(--indigo);}
+  .tk-body .lead{font-weight:600;}
+  .examday .day-title{color:var(--amber);}
+
+  /* panels */
+  .panel{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:20px 22px;margin:30px 0 0;}
+  .panel h2{font-family:"Space Grotesk";font-size:18px;font-weight:600;margin:0 0 12px;}
+  .panel ul{margin:0;padding-left:20px;}
+  .panel li{margin:6px 0;font-size:13.8px;}
+  .panel li strong{font-weight:600;}
+
+  footer{margin-top:40px;text-align:center;color:var(--muted);font-size:12px;font-family:"IBM Plex Mono";}
+  a{word-break:break-word;}
+
+  @media (max-width:680px){
+    .how{grid-template-columns:1fr;} .rlist{grid-template-columns:1fr;}
+    .timers{grid-template-columns:1fr;}
+    h1{font-size:26px;} .day-focus{margin-left:0;flex-basis:100%;}
+  }
+</style>
+</head>
+<body>
+<div id="topbar"><div id="topbarfill"></div></div>
+<div class="wrap">
+
+  <p class="eyebrow">AQA AS Biology · 7401 · Two-week run-in</p>
+  <h1>Exam Run-In Plan</h1>
+  <p class="sub">A day-by-day schedule to both papers. Each day names the exact topics, one thing to do, and where to do it. Tick tasks as you go — your progress is saved on this device.</p>
+
+  <!-- timers -->
+  <div class="timers">
+    <div class="timer p1" id="timer1">
+      <div class="tl">Paper 1 · Sections 1 &amp; 2</div>
+      <div class="tt">Time until exam</div>
+      <div class="clock">
+        <div class="unit"><div class="n" data-u="d1">—</div><div class="u">days</div></div>
+        <div class="unit"><div class="n" data-u="h1">—</div><div class="u">hrs</div></div>
+        <div class="unit"><div class="n" data-u="m1">—</div><div class="u">min</div></div>
+        <div class="unit"><div class="n" data-u="s1">—</div><div class="u">sec</div></div>
+      </div>
+      <div class="donemsg">Good luck! 🍀</div>
+      <div class="when">Thu 9 Jul 2026, 12:00</div>
+    </div>
+    <div class="timer p2" id="timer2">
+      <div class="tl">Paper 2 · Sections 3 &amp; 4</div>
+      <div class="tt">Time until exam</div>
+      <div class="clock">
+        <div class="unit"><div class="n" data-u="d2">—</div><div class="u">days</div></div>
+        <div class="unit"><div class="n" data-u="h2">—</div><div class="u">hrs</div></div>
+        <div class="unit"><div class="n" data-u="m2">—</div><div class="u">min</div></div>
+        <div class="unit"><div class="n" data-u="s2">—</div><div class="u">sec</div></div>
+      </div>
+      <div class="donemsg">Good luck! 🍀</div>
+      <div class="when">Thu 16 Jul 2026, 12:00</div>
+    </div>
+  </div>
+
+  <!-- overall progress -->
+  <div class="progress">
+    <div class="row"><span class="lab">Overall progress</span><span class="count" id="ocount">0 / 0 tasks</span></div>
+    <div class="pbar"><i id="ofill"></i></div>
+    <button class="reset" id="resetbtn">Reset progress</button>
+  </div>
+
+  <!-- legend -->
+  <div class="how">
+    <div class="chiprow"><div class="t"><span class="pill learn">Learn</span></div><div class="d">Build/refresh the content — watch a video, read the notes.</div></div>
+    <div class="chiprow"><div class="t"><span class="pill recall">Recall</span></div><div class="d">Active recall — flashcards, blurting. Re-study only what you miss.</div></div>
+    <div class="chiprow"><div class="t"><span class="pill apply">Apply</span></div><div class="d">Topic exam questions, then mark yourself against the mark scheme.</div></div>
+  </div>
+
+  <!-- resources -->
+  <div class="resources">
+    <h2>Your toolkit (used every day)</h2>
+    <p class="note">All practice is topic-based to match your section-by-section test. On PMT, each topic page has three tabs: <em>Notes</em>, <em>Flashcards</em> and <em>Questions by Topic</em>.</p>
+    <div class="rlist">
+      <div class="r"><a href="https://www.physicsandmathstutor.com/biology-revision/a-level-aqa/biological-molecules/" target="_blank" rel="noopener">PMT — Topic 1: Biological Molecules</a><span class="desc">Notes, flashcards, questions by topic</span></div>
+      <div class="r"><a href="https://www.physicsandmathstutor.com/biology-revision/a-level-aqa/cells/" target="_blank" rel="noopener">PMT — Topic 2: Cells</a><span class="desc">Notes, flashcards, questions by topic</span></div>
+      <div class="r"><a href="https://www.physicsandmathstutor.com/biology-revision/a-level-aqa/organisms-exchange-substances/" target="_blank" rel="noopener">PMT — Topic 3: Exchange &amp; Transport</a><span class="desc">Notes, flashcards, questions by topic</span></div>
+      <div class="r"><a href="https://www.physicsandmathstutor.com/biology-revision/a-level-aqa/genetics-biodiversity-classification/" target="_blank" rel="noopener">PMT — Topic 4: Genetics &amp; Biodiversity</a><span class="desc">Notes, flashcards, questions by topic</span></div>
+      <div class="r"><a href="https://accesstuition.com/a-level-resources/aqa-a-level-biology-topic-questions/aqa-a-level-biology-year-12-questions/" target="_blank" rel="noopener">Access Tuition — Year 12 topic questions</a><span class="desc">Free question sets + mark schemes, split by sub-topic</span></div>
+      <div class="r"><a href="https://cognito.org/" target="_blank" rel="noopener">Cognito — videos &amp; quizzes</a><span class="desc">Short AQA-mapped videos for anything you're shaky on</span></div>
+      <div class="r"><a href="https://senecalearning.com/" target="_blank" rel="noopener">Seneca — interactive recall (free)</a><span class="desc">Optional AQA AS Biology course for spaced repetition</span></div>
+      <div class="r"><a href="https://www.aqa.org.uk/subjects/biology/as-level/biology-7401/specification/subject-content" target="_blank" rel="noopener">AQA spec — subject content</a><span class="desc">Print it; RAG-rate (red/amber/green) every statement</span></div>
+    </div>
+  </div>
+
+  <!-- ============ PHASE 1 ============ -->
+  <section class="phase-group" data-phase="1">
+    <div class="phase p1">
+      <span class="ph-eyebrow">Phase 1 · Tue 30 Jun → Thu 9 Jul</span>
+      <h2>Sections 1 &amp; 2 → Paper 1</h2>
+      <p class="ph-sub">Biological molecules · Cells. Six content days, then drill and a timed topic-question run.</p>
+      <div class="phase-bar"><i></i></div><span class="phase-pct">0%</span>
+    </div>
+
+    <div class="day">
+      <div class="day-head"><span class="day-date">Tue 30 Jun</span><h3 class="day-title">Carbohydrates &amp; lipids + diagnostic</h3><span class="day-focus">Topic 1.1–1.3</span></div>
+      <ul class="tasks">
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill learn">Learn</span> &nbsp;Monomers/polymers, condensation &amp; hydrolysis, carbohydrates (mono-, di-, polysaccharides; starch, glycogen, cellulose) and lipids (triglycerides, phospholipids). Read <a href="https://www.physicsandmathstutor.com/biology-revision/a-level-aqa/biological-molecules/" target="_blank" rel="noopener">PMT Topic 1 notes</a> §1.1–1.3; fill gaps with Cognito.</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill recall">Recall</span> &nbsp;Flashcards for the <span class="lead">4 biochemical tests</span> (Benedict's reducing &amp; non-reducing, iodine, emulsion, biuret): reagent → method → positive result. Plus condensation vs hydrolysis.</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill apply">Apply</span> &nbsp;PMT Topic 1 → <em>Questions by Topic</em>: <span class="lead">Carbohydrates</span> and <span class="lead">Lipids</span> sets; mark with the mark scheme.</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill recall">Recall</span> &nbsp;Print the <a href="https://www.aqa.org.uk/subjects/biology/as-level/biology-7401/specification/subject-content" target="_blank" rel="noopener">AQA spec</a> sections 1 &amp; 2 and start RAG-rating each statement (red/amber/green) — your weak-spot map.</span></label></li>
+      </ul>
+    </div>
+
+    <div class="day">
+      <div class="day-head"><span class="day-date">Wed 1 Jul</span><h3 class="day-title">Proteins &amp; enzymes</h3><span class="day-focus">Topic 1.4</span></div>
+      <ul class="tasks">
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill learn">Learn</span> &nbsp;Protein structure (1°–4° and the bonds at each level), globular vs fibrous; enzymes — induced fit, activation energy, factors affecting rate (temp, pH, [enzyme], [substrate]), competitive vs non-competitive inhibition.</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill recall">Recall</span> &nbsp;Flashcards: bonds at each protein level; the <span class="lead">"why"</span> behind each rate factor; the RP1 enzyme practical (variables + control).</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill apply">Apply</span> &nbsp;PMT Topic 1 → <em>Questions by Topic</em>: <span class="lead">Proteins</span> + <span class="lead">Enzymes</span> sets. Then rewrite one 5–6 mark answer to full-marks standard against the mark scheme wording.</span></label></li>
+      </ul>
+    </div>
+
+    <div class="day">
+      <div class="day-head"><span class="day-date">Thu 2 Jul</span><h3 class="day-title">Nucleic acids, ATP, water &amp; ions</h3><span class="day-focus">Topic 1.5–1.8</span></div>
+      <ul class="tasks">
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill learn">Learn</span> &nbsp;DNA &amp; RNA structure (nucleotide components, base pairing, antiparallel); semi-conservative replication + Meselson–Stahl evidence; ATP structure/hydrolysis/role; properties of water; inorganic ions (H⁺, Fe²⁺, Na⁺, PO₄³⁻).</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill recall">Recall</span> &nbsp;Flashcards: DNA vs RNA differences; enzymes/steps of replication (helicase, DNA polymerase); role of each named ion.</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill apply">Apply</span> &nbsp;PMT Topic 1 → <em>Questions by Topic</em>: <span class="lead">Nucleic acids / DNA replication</span> set; mark. Finish RAG-rating section 1.</span></label></li>
+      </ul>
+    </div>
+
+    <div class="day">
+      <div class="day-head"><span class="day-date">Fri 3 Jul</span><h3 class="day-title">Cell structure &amp; microscopy</h3><span class="day-focus">Topic 2.1</span></div>
+      <ul class="tasks">
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill learn">Learn</span> &nbsp;Eukaryotic organelles + functions, prokaryotic cells, viruses; optical vs TEM vs SEM (magnification &amp; resolution); cell fractionation (homogenation → filtration → ultracentrifugation; cold/isotonic/buffered, and why). <a href="https://www.physicsandmathstutor.com/biology-revision/a-level-aqa/cells/" target="_blank" rel="noopener">PMT Topic 2 notes</a>.</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill recall">Recall</span> &nbsp;Flashcards: organelle functions; microscope comparison; the three reasons for cold/isotonic/buffered solutions.</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill apply">Apply</span> &nbsp;PMT Topic 2 → <em>Questions by Topic</em>: <span class="lead">Cell structure</span> + <span class="lead">Microscopy</span> sets; mark. Do 3 magnification calculations (units: mm → µm → nm).</span></label></li>
+      </ul>
+    </div>
+
+    <div class="day">
+      <div class="day-head"><span class="day-date">Sat 4 Jul</span><h3 class="day-title">Mitosis + transport across membranes</h3><span class="day-focus">Topic 2.2–2.3</span></div>
+      <ul class="tasks">
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill learn">Learn</span> &nbsp;Cell cycle &amp; mitosis stages, mitotic index (RP2), binary fission, viral replication; fluid-mosaic membrane; diffusion, facilitated diffusion, osmosis &amp; water potential (RP3), active transport, co-transport (Na⁺/glucose); membrane permeability (RP4).</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill recall">Recall</span> &nbsp;Flashcards: chromosomes in each mitosis stage; each transport type (passive/active? protein? energy?); water-potential rules.</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill apply">Apply</span> &nbsp;PMT Topic 2 → <em>Questions by Topic</em>: <span class="lead">Cell cycle / Mitosis</span> + <span class="lead">Transport across membranes</span> sets; mark. One mitotic-index calculation.</span></label></li>
+      </ul>
+    </div>
+
+    <div class="day">
+      <div class="day-head"><span class="day-date">Sun 5 Jul</span><h3 class="day-title">Immune system</h3><span class="day-focus">Topic 2.4</span></div>
+      <ul class="tasks">
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill learn">Learn</span> &nbsp;Antigens; phagocytosis; cellular response (T helper/cytotoxic); humoral response (B cells → plasma + memory, antibody structure); antigenic variation; active/passive &amp; natural/artificial immunity; vaccines &amp; herd immunity; HIV structure &amp; replication; monoclonal antibodies &amp; ELISA.</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill recall">Recall</span> &nbsp;Flashcards: the ordered primary immune response; antibody structure; herd immunity; HIV replication; ELISA steps.</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill apply">Apply</span> &nbsp;PMT Topic 2 → <em>Questions by Topic</em>: <span class="lead">Immune system</span> set; mark. Write one 6-mark "describe the humoral response" answer and self-mark.</span></label></li>
+      </ul>
+    </div>
+
+    <div class="day">
+      <div class="day-head"><span class="day-date">Mon 6 Jul</span><h3 class="day-title">Mixed 1 &amp; 2 + fix weak spots</h3><span class="day-focus">Consolidation</span></div>
+      <ul class="tasks">
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill learn">Learn</span> &nbsp;Revisit <span class="lead">only your RED spec statements</span> — targeted notes/Cognito videos, nothing you already know.</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill apply">Apply</span> &nbsp;Fresh question sets from <a href="https://accesstuition.com/a-level-resources/aqa-a-level-biology-topic-questions/aqa-a-level-biology-year-12-questions/" target="_blank" rel="noopener">Access Tuition</a> Topics 1 &amp; 2; mark. Redo any question type you got wrong on Sat/Sun.</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill recall">Recall</span> &nbsp;Full run-through of every sections 1 &amp; 2 flashcard deck. Re-study only the ones you miss.</span></label></li>
+      </ul>
+    </div>
+
+    <div class="day">
+      <div class="day-head"><span class="day-date">Tue 7 Jul</span><h3 class="day-title">Timed topic-question run — Sections 1 &amp; 2</h3><span class="day-focus">Mock</span></div>
+      <ul class="tasks">
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill apply">Apply</span> &nbsp;Build a ~75-mark set from PMT <em>Questions by Topic</em> across <span class="lead">every</span> sub-topic in sections 1 &amp; 2 (a few questions each). Do it in one timed sitting (≈1h 30m), phone away, no notes.</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill apply">Mark</span> &nbsp;Mark strictly against the mark schemes. Total the score and list every dropped mark <span class="lead">by sub-topic</span>.</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill learn">Review</span> &nbsp;Re-learn the 2–3 sub-topics that cost the most marks.</span></label></li>
+      </ul>
+    </div>
+
+    <div class="day">
+      <div class="day-head"><span class="day-date">Wed 8 Jul</span><h3 class="day-title">Fix + final consolidation</h3><span class="day-focus">Day before</span></div>
+      <ul class="tasks">
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill apply">Apply</span> &nbsp;Redo (under time) the exact questions you lost marks on. Pull a few more <em>Questions by Topic</em> on your weakest sub-topics only.</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill recall">Recall</span> &nbsp;Final blitz on weakest decks; re-read the 4 biochemical tests, water-potential rules and the immune-response sequence.</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill learn">Light</span> &nbsp;Stop by early evening. Pack equipment, get a full night's sleep — no new content tonight.</span></label></li>
+      </ul>
+    </div>
+
+    <div class="day examday">
+      <div class="day-head"><span class="day-date">Thu 9 Jul · 12:00</span><h3 class="day-title">Paper 1 — Sections 1 &amp; 2</h3><span class="day-focus">Exam</span></div>
+      <ul class="tasks">
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body">Morning: 20-min calm skim of summary sheets + the biochemical tests. <span class="lead">Do not learn anything new.</span></span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body">In the exam: count the marks, make that many points, watch the command words. Don't leave blanks.</span></label></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ PHASE 2 ============ -->
+  <section class="phase-group" data-phase="2">
+    <div class="phase p2">
+      <span class="ph-eyebrow">Phase 2 · Thu 9 Jul → Thu 16 Jul</span>
+      <h2>Sections 3 &amp; 4 → Paper 2</h2>
+      <p class="ph-sub">Exchange &amp; transport · Genetic information, variation &amp; relationships. Same rhythm, seven days.</p>
+      <div class="phase-bar"><i></i></div><span class="phase-pct">0%</span>
+    </div>
+
+    <div class="day indigo">
+      <div class="day-head"><span class="day-date">Thu 9 Jul (eve)</span><h3 class="day-title">Rest + optional head-start</h3><span class="day-focus">Light</span></div>
+      <ul class="tasks">
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill learn">Optional</span> &nbsp;After Paper 1, rest. If you've energy, 30 min of Cognito on <span class="lead">surface area : volume ratio</span> and the gas-exchange overview.</span></label></li>
+      </ul>
+    </div>
+
+    <div class="day indigo">
+      <div class="day-head"><span class="day-date">Fri 10 Jul</span><h3 class="day-title">SA:V ratio + gas exchange</h3><span class="day-focus">Topic 3.1–3.2</span></div>
+      <ul class="tasks">
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill learn">Learn</span> &nbsp;SA:V ratio and why size/shape matters; gas exchange in single-celled organisms, insects (tracheae, spiracles, limiting water loss), fish (gills, countercurrent flow), leaves (stomata/mesophyll), xerophyte adaptations. <a href="https://www.physicsandmathstutor.com/biology-revision/a-level-aqa/organisms-exchange-substances/" target="_blank" rel="noopener">PMT Topic 3 notes</a>.</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill recall">Recall</span> &nbsp;Flashcards: the countercurrent principle; how insects limit water loss; xerophyte adaptations.</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill apply">Apply</span> &nbsp;PMT Topic 3 → <em>Questions by Topic</em>: <span class="lead">SA:V</span> + <span class="lead">Gas exchange</span> sets; mark. Start RAG-rating spec sections 3 &amp; 4.</span></label></li>
+      </ul>
+    </div>
+
+    <div class="day indigo">
+      <div class="day-head"><span class="day-date">Sat 11 Jul</span><h3 class="day-title">Digestion/absorption + haemoglobin</h3><span class="day-focus">Topic 3.3–3.4</span></div>
+      <ul class="tasks">
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill learn">Learn</span> &nbsp;Digestion (amylase/membrane-bound disaccharidases; lipase + bile salts → micelles; endo/exopeptidases &amp; dipeptidases) and absorption (co-transport of glucose/amino acids; micelles &amp; lipid uptake); haemoglobin &amp; oxygen-dissociation curves, loading/unloading, Bohr effect, fetal/high-altitude haemoglobin.</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill recall">Recall</span> &nbsp;Flashcards: role of micelles; the glucose co-transport mechanism; why/how the dissociation curve shifts (Bohr effect).</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill apply">Apply</span> &nbsp;PMT Topic 3 → <em>Questions by Topic</em>: <span class="lead">Digestion &amp; absorption</span> + <span class="lead">Haemoglobin</span> sets; mark. Interpret 2 dissociation-curve questions.</span></label></li>
+      </ul>
+    </div>
+
+    <div class="day indigo">
+      <div class="day-head"><span class="day-date">Sun 12 Jul</span><h3 class="day-title">Mass transport: heart, vessels, plants</h3><span class="day-focus">Topic 3.4</span></div>
+      <ul class="tasks">
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill learn">Learn</span> &nbsp;Heart structure &amp; cardiac cycle (pressure/volume changes, valve action), blood vessels, tissue-fluid formation &amp; return, atheroma/CVD risk; plant transport — xylem &amp; transpiration (cohesion–tension, potometer, factors), phloem &amp; translocation (mass-flow), ringing &amp; tracer experiments.</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill recall">Recall</span> &nbsp;Flashcards: cardiac-cycle pressure changes &amp; when each valve opens; tissue-fluid formation; cohesion–tension; the mass-flow hypothesis.</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill apply">Apply</span> &nbsp;PMT Topic 3 → <em>Questions by Topic</em>: <span class="lead">Mass transport in animals</span> + <span class="lead">in plants</span> sets; mark. One cardiac-cycle graph question.</span></label></li>
+      </ul>
+    </div>
+
+    <div class="day indigo">
+      <div class="day-head"><span class="day-date">Mon 13 Jul</span><h3 class="day-title">DNA, genes &amp; protein synthesis</h3><span class="day-focus">Topic 4.1–4.2</span></div>
+      <ul class="tasks">
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill learn">Learn</span> &nbsp;Gene/locus/allele, genome/proteome; eukaryotic (introns/exons, histones) vs prokaryotic DNA; the genetic code (triplet, degenerate, non-overlapping, universal); transcription (pre-mRNA → splicing → mRNA) and translation (tRNA, ribosomes, codon–anticodon). <a href="https://www.physicsandmathstutor.com/biology-revision/a-level-aqa/genetics-biodiversity-classification/" target="_blank" rel="noopener">PMT Topic 4 notes</a>.</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill recall">Recall</span> &nbsp;Flashcards: the 4 features of the genetic code; transcription vs translation (location / molecules / product).</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill apply">Apply</span> &nbsp;PMT Topic 4 → <em>Questions by Topic</em>: <span class="lead">DNA structure</span> + <span class="lead">Protein synthesis</span> sets; mark. Practise reading a codon table to build a short polypeptide.</span></label></li>
+      </ul>
+    </div>
+
+    <div class="day indigo">
+      <div class="day-head"><span class="day-date">Tue 14 Jul</span><h3 class="day-title">Diversity, meiosis, classification, biodiversity</h3><span class="day-focus">Topic 4.3–4.6</span></div>
+      <ul class="tasks">
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill learn">Learn</span> &nbsp;Mutations &amp; effect on amino-acid sequence; meiosis (independent segregation + crossing over → variation); genetic diversity &amp; natural selection (directional vs stabilising), types of adaptation; species &amp; courtship; phylogenetic classification &amp; binomial naming; index of diversity (calculation) &amp; farming's effect on biodiversity; investigating diversity (DNA/mRNA/amino-acid comparisons; mean, standard deviation, sampling).</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill recall">Recall</span> &nbsp;Flashcards: how meiosis creates variation; directional vs stabilising selection; the index-of-diversity formula; what increases genetic diversity.</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill apply">Apply</span> &nbsp;PMT Topic 4 → <em>Questions by Topic</em>: <span class="lead">Meiosis</span>, <span class="lead">Genetic diversity &amp; natural selection</span>, <span class="lead">Classification</span> and <span class="lead">Biodiversity</span> sets; mark. One index-of-diversity calculation and one standard-deviation interpretation.</span></label></li>
+      </ul>
+    </div>
+
+    <div class="day indigo">
+      <div class="day-head"><span class="day-date">Wed 15 Jul</span><h3 class="day-title">Timed topic-question run — Sections 3 &amp; 4 + fix</h3><span class="day-focus">Mock + day before</span></div>
+      <ul class="tasks">
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill apply">Apply</span> &nbsp;Build a ~75-mark set from PMT <em>Questions by Topic</em> across every sub-topic in sections 3 &amp; 4; do it timed (≈1h 30m). Mark strictly; list dropped marks by sub-topic.</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill learn">Fix</span> &nbsp;Redo the questions you lost marks on and re-study those 2–3 topics.</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body"><span class="pill recall">Recall</span> &nbsp;Final blitz across sections 3 &amp; 4; re-read dissociation curves, cardiac cycle, the genetic code and the diversity index. Stop early; sleep.</span></label></li>
+      </ul>
+    </div>
+
+    <div class="day examday">
+      <div class="day-head"><span class="day-date">Thu 16 Jul · 12:00</span><h3 class="day-title">Paper 2 — Sections 3 &amp; 4</h3><span class="day-focus">Exam</span></div>
+      <ul class="tasks">
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body">Morning: calm 20-min skim — dissociation curves, cardiac cycle, genetic code. Nothing new.</span></label></li>
+        <li><input type="checkbox" class="chk"><label><span class="box"></span><span class="tk-body">Same technique: count marks, precise terminology, attempt every mark, quote figures from any graph/data.</span></label></li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="panel">
+    <h2>Daily non-negotiables (every single day)</h2>
+    <ul>
+      <li><strong>25–35 min active recall</strong> — flashcards or blurting, not re-reading. Re-study only what you can't recall.</li>
+      <li><strong>Always mark your own work</strong> against the mark scheme, then rewrite one weak answer to full-marks standard. The mark scheme <em>is</em> the revision.</li>
+      <li><strong>Track every dropped mark by sub-topic</strong> — that list decides what the next session targets.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2>Exam-room technique</h2>
+    <ul>
+      <li><strong>Command words:</strong> Describe = what happens · Explain = why/how (give reasons) · Compare = both sides with linking words · Evaluate = a judgement with evidence.</li>
+      <li><strong>1 mark ≈ 1 distinct point.</strong> A 4-mark question wants four separate, creditable points — count them.</li>
+      <li><strong>Be precise.</strong> Mark schemes reward exact terms (e.g. "complementary", "specific tertiary structure"), not vague paraphrasing.</li>
+      <li><strong>Maths:</strong> show working, include units, give answers to sensible significant figures.</li>
+      <li><strong>Data &amp; graphs:</strong> quote actual figures with units; describe the trend <em>then</em> the exception.</li>
+      <li><strong>Never leave a blank</strong> — an attempt can score; a blank can't.</li>
+    </ul>
+  </div>
+
+  <footer>AQA AS Biology 7401 · Progress saved on this device · Resource names on PMT may vary slightly — pick the closest match.</footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- storage (safe) ---------- */
+  var KEY = "bioRoadmapProgress.v1";
+  var mem = {};
+  function load(){
+    try{ var s = localStorage.getItem(KEY); return s ? JSON.parse(s) : {}; }
+    catch(e){ return mem; }
+  }
+  function save(obj){
+    try{ localStorage.setItem(KEY, JSON.stringify(obj)); }
+    catch(e){ mem = obj; }
+  }
+  var state = load();
+
+  /* ---------- stable keys from content ---------- */
+  function hash(str){
+    var h = 5381;
+    for(var i=0;i<str.length;i++){ h = ((h<<5)+h) + str.charCodeAt(i); h |= 0; }
+    return (h>>>0).toString(36);
+  }
+
+  var boxes = Array.prototype.slice.call(document.querySelectorAll("input.chk"));
+  boxes.forEach(function(cb){
+    var li = cb.closest("li");
+    var day = cb.closest(".day");
+    var date = day ? (day.querySelector(".day-date")||{}).textContent || "" : "";
+    var text = (li.textContent||"").replace(/\s+/g," ").trim();
+    var k = "k" + hash(date + "::" + text);
+    cb.dataset.key = k;
+    if(state[k]){ cb.checked = true; }
+    cb.addEventListener("change", function(){
+      if(cb.checked){ state[cb.dataset.key] = 1; } else { delete state[cb.dataset.key]; }
+      save(state);
+      updateProgress();
+    });
+  });
+
+  /* ---------- progress ---------- */
+  var ofill = document.getElementById("ofill");
+  var ocount = document.getElementById("ocount");
+  var topfill = document.getElementById("topbarfill");
+  function updateProgress(){
+    var total = boxes.length, done = 0;
+    boxes.forEach(function(cb){ if(cb.checked) done++; });
+    var pct = total ? Math.round(done/total*100) : 0;
+    ofill.style.width = pct + "%";
+    topfill.style.width = pct + "%";
+    ocount.textContent = done + " / " + total + " tasks · " + pct + "%";
+    document.querySelectorAll(".phase-group").forEach(function(g){
+      var cbs = g.querySelectorAll("input.chk");
+      var t = cbs.length, dn = 0;
+      cbs.forEach(function(c){ if(c.checked) dn++; });
+      var p = t ? Math.round(dn/t*100) : 0;
+      var bar = g.querySelector(".phase-bar > i");
+      var lab = g.querySelector(".phase-pct");
+      if(bar) bar.style.width = p + "%";
+      if(lab) lab.textContent = p + "% · " + dn + "/" + t + " done";
+    });
+  }
+
+  /* ---------- reset ---------- */
+  document.getElementById("resetbtn").addEventListener("click", function(){
+    if(!confirm("Clear all ticked tasks? This can't be undone.")) return;
+    state = {};
+    save(state);
+    boxes.forEach(function(cb){ cb.checked = false; });
+    updateProgress();
+  });
+
+  updateProgress();
+
+  /* ---------- countdowns ---------- */
+  var EXAM1 = new Date(2026, 6, 9, 12, 0, 0);   // Thu 9 Jul 2026 12:00 local
+  var EXAM2 = new Date(2026, 6, 16, 12, 0, 0);  // Thu 16 Jul 2026 12:00 local
+  function pad(n){ return (n<10?"0":"") + n; }
+  function tick(){
+    var now = Date.now();
+    [[EXAM1, "1", "timer1"],[EXAM2, "2", "timer2"]].forEach(function(p){
+      var diff = p[0].getTime() - now;
+      var card = document.getElementById(p[2]);
+      if(diff <= 0){ card.classList.add("done"); return; }
+      card.classList.remove("done");
+      var s = Math.floor(diff/1000);
+      var d = Math.floor(s/86400); s -= d*86400;
+      var h = Math.floor(s/3600);  s -= h*3600;
+      var m = Math.floor(s/60);    s -= m*60;
+      var set = function(u,v){ var el = document.querySelector('[data-u="'+u+'"]'); if(el) el.textContent = v; };
+      set("d"+p[1], d);
+      set("h"+p[1], pad(h));
+      set("m"+p[1], pad(m));
+      set("s"+p[1], pad(s));
+    });
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  /* ---------- service worker (PWA) ---------- */
+  if("serviceWorker" in navigator){
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("./sw.js").catch(function(){});
+    });
+  }
+})();
+</script>
+</body>
+</html>
